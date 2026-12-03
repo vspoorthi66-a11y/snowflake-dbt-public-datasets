@@ -1,0 +1,47 @@
+version: 2
+
+sources:
+  - name: raw
+    database: PUBLIC_DATA
+    schema: RAW
+    description: >
+      Bronze layer. Tables are created by snowflake/setup.sql and populated
+      by scripts/load_nyc_taxi.py and scripts/load_hospital_prices.py.
+      Nothing here is transformed — staging models do the cleaning.
+    tables:
+      - name: YELLOW_TRIPDATA_2024_01
+        description: >
+          NYC TLC yellow taxi trips, January 2024 only. 2,964,624 rows,
+          19 columns, loaded from the TLC Parquet file via PUT + COPY INTO.
+          See DATASETS.md for the verified schema.
+        columns:
+          - name: VENDORID
+          - name: TPEP_PICKUP_DATETIME
+          - name: TPEP_DROPOFF_DATETIME
+          - name: PASSENGER_COUNT
+          - name: TRIP_DISTANCE
+          - name: RATECODEID
+          - name: PULOCATIONID
+          - name: DOLOCATIONID
+          - name: PAYMENT_TYPE
+          - name: TOTAL_AMOUNT
+      - name: TAXI_ZONES
+        description: >
+          NYC TLC taxi zone lookup. 265 zones. Loaded from
+          data/taxi_zone_lookup.csv.
+        columns:
+          - name: LOCATIONID
+          - name: BOROUGH
+          - name: ZONE
+          - name: SERVICE_ZONE
+      - name: HOSPITAL_STANDARD_CHARGES
+        description: >
+          CMS Hospital Price Transparency standard charges, Tall CSV v3.0,
+          one hospital (West Tennessee Healthcare Rehabilitation Hospital,
+          Jackson TN). 50,330 charge rows. Parsed in Python by
+          scripts/load_hospital_prices.py because the file has a 2-row
+          metadata header before the charge header. See DATASETS.md.
+      - name: HOSPITALS
+        description: >
+          One row per hospital file loaded, taken from the MRF metadata
+          header (hospital name, EIN, address, file version, attester).
