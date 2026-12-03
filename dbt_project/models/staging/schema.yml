@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_yellow_tripdata
+    description: Cleaned NYC yellow taxi trips, Jan 2024. One row per trip.
+    columns:
+      - name: pickup_datetime
+        tests: [not_null]
+      - name: dropoff_datetime
+        tests: [not_null]
+      - name: payment_type
+        tests:
+          # 0 appears in the Jan 2024 file even though the TLC dictionary
+          # lists 1-6; kept deliberately, see DATASETS.md.
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6]
+      - name: ratecode_id
+        tests:
+          # 99 appears in the Jan 2024 file; kept deliberately.
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 99]
+
+  - name: stg_taxi_zones
+    description: NYC TLC taxi zone lookup. One row per zone.
+    columns:
+      - name: location_id
+        tests: [not_null, unique]
+
+  - name: stg_hospital_prices
+    description: CMS hospital standard charges, Tall CSV v3.0. One row per description + code + payer + plan.
+    columns:
+      - name: description
+        tests: [not_null]
+      - name: code
+        tests: [not_null]
+      - name: code_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['HCPCS', 'CDM', 'CMG', 'RC']
+      - name: setting
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['inpatient', 'outpatient']
+
+  - name: stg_hospitals
+    description: One row per hospital file loaded (MRF metadata header).
+    columns:
+      - name: hospital_name
+        tests: [not_null]
+      - name: hospital_ein
+        tests: [not_null]
