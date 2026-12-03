@@ -1,0 +1,26 @@
+# Python / dbt
+.venv/
+.venv-duckdb/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# dbt
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+dbt_project/profiles.yml
+*.duckdb
+
+# data — never commit downloaded datasets (they are 10s of MB and public)
+*.parquet
+*.csv
+!data/taxi_zone_lookup.csv
+!data/samples/*.csv
+
+# Snowflake / secrets — never commit credentials
+profiles.yml
+.env
+*.pem
+*.key
