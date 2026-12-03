@@ -1,0 +1,21 @@
+name: "snowflake_public_datasets"
+version: "1.0.0"
+config-version: 2
+profile: "snowflake_public_datasets"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Staging models are views (lightweight, always fresh);
+# marts are tables (queried often by analytics).
+models:
+  snowflake_public_datasets:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
