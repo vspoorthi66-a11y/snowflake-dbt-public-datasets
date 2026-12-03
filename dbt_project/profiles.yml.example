@@ -1,0 +1,31 @@
+# Copy this file to ~/.dbt/profiles.yml (or set DBT_PROFILES_DIR to this
+# folder's parent) and fill in your Snowflake trial details.
+# NEVER commit a filled-in profiles.yml — it is git-ignored for a reason.
+# All values are read from environment variables so no secret lives in a file.
+#
+# Two targets share this one profile:
+#   dev    (default) — Snowflake trial. Needs SNOWFLAKE_* env vars.
+#   duckdb — local DuckDB, no account needed. Run with `dbt run --target duckdb`.
+#            The DuckDB file is named public_data.duckdb on purpose: DuckDB
+#            names its catalog after the file stem, so the sources in
+#            models/sources.yml (database PUBLIC_DATA, schema RAW) resolve
+#            against it unchanged. DUCKDB_PATH is relative to dbt_project/
+#            when dbt runs from there; set it to an absolute path if you run
+#            dbt from anywhere else.
+snowflake_public_datasets:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ACCOUNTADMIN') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'COMPUTE_WH') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'PUBLIC_DATA') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'MARTS') }}"
+      threads: 4
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../duckdb/public_data.duckdb') }}"
+      threads: 4
