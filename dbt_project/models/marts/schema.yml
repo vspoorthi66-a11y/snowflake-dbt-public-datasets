@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: dim_taxi_zones
+    description: NYC TLC taxi zones. One row per zone (265).
+    columns:
+      - name: location_id
+        tests: [not_null, unique]
+      - name: borough
+        tests: [not_null]
+      - name: zone
+        tests: [not_null]
+
+  - name: fct_taxi_trips
+    description: >
+      NYC yellow taxi trips, Jan 2024, sane trips only (dropoff >= pickup,
+      distance >= 0, total >= 0). One row per trip.
+    columns:
+      - name: trip_key
+        tests: [not_null, unique]
+      - name: trip_date
+        tests: [not_null]
+      - name: pickup_datetime
+        tests: [not_null]
+      - name: dropoff_datetime
+        tests: [not_null]
+      - name: pickup_location_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_taxi_zones')
+                field: location_id
+      - name: dropoff_location_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_taxi_zones')
+                field: location_id
+      - name: payment_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6]
+
+  - name: dim_hospitals
+    description: Hospitals whose price-transparency file was loaded. One row per hospital.
+    columns:
+      - name: hospital_name
+        tests: [not_null, unique]
+      - name: hospital_ein
+        tests: [not_null]
+
+  - name: fct_hospital_prices
+    description: >
+      CMS hospital standard charges. One row per description + code +
+      payer + plan, as published.
+    columns:
+      - name: price_key
+        tests: [not_null, unique]
+      - name: description
+        tests: [not_null]
+      - name: code
+        tests: [not_null]
+      - name: hospital_name
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_hospitals')
+                field: hospital_name
