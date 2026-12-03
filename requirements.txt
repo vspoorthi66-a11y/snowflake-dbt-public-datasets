@@ -1,0 +1,4 @@
+dbt-snowflake==1.10.8
+snowflake-connector-python==4.8.0
+pyarrow==26.0.1
+pytest==9.2.0

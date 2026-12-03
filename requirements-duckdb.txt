@@ -1,0 +1,11 @@
+# Local DuckDB path — everything needed to run the project with NO
+# Snowflake account. Install into a SEPARATE venv from requirements.txt:
+#   python3 -m venv .venv-duckdb && source .venv-duckdb/bin/activate
+#   pip install -r requirements-duckdb.txt
+# Kept separate because dbt-duckdb pins a different dbt-core than
+# dbt-snowflake does (dbt-core 1.12.8 here vs 1.13.0-b1 in .venv).
+# The Snowflake requirements in requirements.txt are untouched.
+dbt-duckdb==1.11.1
+duckdb==2.0.1
+pyarrow==26.0.1
+pytest==9.2.0
